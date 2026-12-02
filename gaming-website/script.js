@@ -26,61 +26,16 @@ function connectMultiplayerServer(game) {
     });
 }
 
-// Spiele-Datenbank (hier kannst du beliebig viele eigene Spiele hinzufügen)
+// Spiele-Datenbank (aktuell nur DuoDash)
 const games = [
     {
-        id: 1,
-        title: "Cyber Runner",
-        genre: "Action",
-        popular: true,
-        description: "Rase durch eine neonbeleuchtete Großstadt und weiche Hindernissen in Höchstgeschwindigkeit aus.",
-        icon: "zap",
-        gradient: "linear-gradient(135deg, #5661d2, #8794ff)"
-    },
-    {
-        id: 2,
-        title: "Block Puzzle Pro",
-        genre: "Puzzle",
-        popular: true,
-        description: "Kombiniere leuchtende Blöcke clever, löse Reihen auf und knacke deinen eigenen Highscore.",
-        icon: "grid",
-        gradient: "linear-gradient(135deg, #2b9378, #8bd6c0)"
-    },
-    {
-        id: 3,
-        title: "Astro Blaster",
+        id: 0,
+        title: "DuoDash",
         genre: "Arcade",
         popular: true,
-        description: "Verteidige deine Raumstation gegen endlose Wellen aus Asteroiden und fremden Raumschiffen.",
-        icon: "rocket",
-        gradient: "linear-gradient(135deg, #c94b78, #f18cae)"
-    },
-    {
-        id: 4,
-        title: "Kingdom Tactics",
-        genre: "Strategie",
-        popular: false,
-        description: "Baue deine Festung aus, plane deine Züge und erobere die umliegenden Inseln.",
-        icon: "crown",
-        gradient: "linear-gradient(135deg, #c79032, #f2c879)"
-    },
-    {
-        id: 5,
-        title: "Neon Snake",
-        genre: "Arcade",
-        popular: false,
-        description: "Der zeitlose Klassiker im modernen Neon-Look mit Power-Ups und rasantem Tempo.",
-        icon: "sparkles",
-        gradient: "linear-gradient(135deg, #4b6cb7, #182848)"
-    },
-    {
-        id: 6,
-        title: "Mind Maze",
-        genre: "Puzzle",
-        popular: false,
-        description: "Finde den Ausgang aus immer komplexer werdenden Labyrinthen, bevor die Zeit abläuft.",
-        icon: "compass",
-        gradient: "linear-gradient(135deg, #6a3093, #a044ff)"
+        description: "Schnelles Multiplayer-Kartenspiel für zwei Spieler – spiele Karten aus, kontere Züge und sichere dir den Sieg.",
+        icon: "layers",
+        gradient: "linear-gradient(135deg, #6366f1, #ec4899)"
     }
 ];
 
