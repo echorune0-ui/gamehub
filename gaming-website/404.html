@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 – Seite nicht gefunden | GameHub</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%238794ff'/><path d='M30 45h12v-12h10v12h12v10H52v12H42V55H30V45z' fill='%2310121c'/><circle cx='72' cy='43' r='5' fill='%2310121c'/><circle cx='72' cy='57' r='5' fill='%2310121c'/></svg>">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .error-wrapper {
+            min-height: calc(100vh - 170px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .error-code {
+            font-size: clamp(84px, 16vw, 150px);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -6px;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+        .error-text {
+            max-width: 440px;
+            color: var(--muted);
+            margin-top: 12px;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-orbs" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <header class="site-header">
+        <a class="logo" href="index.html">Game<span>Hub</span></a>
+    </header>
+
+    <main class="error-wrapper">
+        <p class="eyebrow">GAME OVER</p>
+        <div class="error-code">404</div>
+        <h2>Diese Seite wurde nicht gefunden.</h2>
+        <p class="error-text">Der Link ist möglicherweise veraltet oder die Seite wurde verschoben. Kehre zurück zur Startseite, um weiterzuspielen.</p>
+        <a class="primary-button" href="index.html">
+            <i data-lucide="home"></i>
+            <span>Zurück zur Startseite</span>
+        </a>
+    </main>
+
+    <footer>
+        <a class="logo small" href="index.html">Game<span>Hub</span></a>
+        <p>© 2026 GameHub. Mit Spaß gemacht.</p>
+    </footer>
+
+    <script>
+        const savedTheme = localStorage.getItem("gamehub-theme") || "dark";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+        if (window.lucide) lucide.createIcons();
+    </script>
+</body>
+</html>

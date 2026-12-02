@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GameHub – deine Plattform für Browsergames.">
+    <title>GameHub – Browsergames direkt spielen</title>
+    <!-- Website-Icon (Favicon) als SVG -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%238794ff'/><path d='M30 45h12v-12h10v12h12v10H52v12H42V55H30V45z' fill='%2310121c'/><circle cx='72' cy='43' r='5' fill='%2310121c'/><circle cx='72' cy='57' r='5' fill='%2310121c'/></svg>">
+    <link rel="stylesheet" href="style.css">
+    <!-- Einheitliche Icons (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Dezente Hintergrundanimationen -->
+    <div class="bg-orbs" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <header class="site-header">
+        <!-- Startseiten-Link -->
+        <a class="logo" href="index.html">Game<span>Hub</span></a>
+        
+        <nav aria-label="Hauptnavigation">
+            <a class="active" href="index.html">Startseite</a>
+            <a href="#beliebt">Beliebt</a>
+            <a href="#alle-spiele">Spiele</a>
+            <a href="#ueber">Über uns</a>
+        </nav>
+
+        <div class="header-actions">
+            <!-- Dark-/Light-Mode Umschalter -->
+            <button id="theme-toggle" class="icon-btn" aria-label="Farbschema wechseln" title="Design wechseln">
+                <i data-lucide="sun" class="sun-icon"></i>
+                <i data-lucide="moon" class="moon-icon"></i>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero reveal">
+            <div class="hero-content">
+                <p class="eyebrow">WILLKOMMEN BEI GAMEHUB</p>
+                <h1>Dein nächster<br><span>Spielplatz.</span></h1>
+                <p class="intro">Entdecke eine handverlesene Sammlung spannender Browsergames. Ohne Download öffnen und direkt losspielen.</p>
+                <a class="primary-button" href="#alle-spiele">
+                    <span>Jetzt entdecken</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="glow"></div>
+                <div class="controller floating">
+                    <div class="dpad"><i></i><b></b></div>
+                    <div class="buttons"><i></i><b></b><em></em><strong></strong></div>
+                    <div class="center-line"></div>
+                </div>
+                <span class="spark spark-one">✦</span>
+                <span class="spark spark-two">✧</span>
+            </div>
+        </section>
+
+        <!-- Sektion: Beliebte Spiele -->
+        <section class="games-section reveal" id="beliebt">
+            <div class="section-header">
+                <div>
+                    <p class="eyebrow"><i data-lucide="flame" class="inline-icon"></i> TOP-AUSWAHL</p>
+                    <h2>Beliebte Spiele</h2>
+                </div>
+            </div>
+            <div class="games-grid" id="popular-games-grid">
+                <!-- Wird dynamisch per JavaScript gefüllt -->
+            </div>
+        </section>
+
+        <!-- Sektion: Alle Spiele mit Suche & Kategorien -->
+        <section class="games-section reveal" id="alle-spiele">
+            <div class="section-header controls-header">
+                <div>
+                    <p class="eyebrow"><i data-lucide="gamepad-2" class="inline-icon"></i> BIBLIOTHEK</p>
+                    <h2>Alle Spiele</h2>
+                </div>
+
+                <!-- Suchfunktion -->
+                <div class="search-box">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="search-input" placeholder="Spiel nach Namen suchen..." aria-label="Spiel suchen">
+                    <button id="clear-search" class="clear-btn hidden" aria-label="Suche löschen">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kategorien-Filter -->
+            <div class="category-filters" id="category-filters" role="tablist" aria-label="Spielkategorien">
+                <button class="filter-btn active" data-category="Alle">Alle</button>
+                <button class="filter-btn" data-category="Action">Action</button>
+                <button class="filter-btn" data-category="Puzzle">Puzzle</button>
+                <button class="filter-btn" data-category="Arcade">Arcade</button>
+                <button class="filter-btn" data-category="Strategie">Strategie</button>
+            </div>
+
+            <!-- Spiele-Raster -->
+            <div class="games-grid" id="all-games-grid">
+                <!-- Wird dynamisch per JavaScript gefüllt -->
+            </div>
+
+            <!-- Meldung, falls Suche nichts findet -->
+            <div id="no-results" class="empty-state hidden">
+                <i data-lucide="search-x"></i>
+                <h3>Keine Spiele gefunden</h3>
+                <p>Versuche einen anderen Suchbegriff oder wähle eine andere Kategorie.</p>
+            </div>
+        </section>
+
+        <section class="coming-soon reveal" id="ueber">
+            <div class="section-icon">
+                <i data-lucide="sparkles"></i>
+            </div>
+            <div>
+                <p class="eyebrow">ÜBER GAMEHUB</p>
+                <h2>Mehr Spiele folgen regelmäßig.</h2>
+                <p>GameHub wächst ständig. Alle Spiele laufen direkt im Browser – kostenlos, schnell und auf jedem Gerät.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <a class="logo small" href="index.html">Game<span>Hub</span></a>
+        <p>© 2026 GameHub. Mit Spaß gemacht.</p>
+    </footer>
+
+    <!-- Scroll-to-Top-Button -->
+    <button id="scroll-top-btn" class="scroll-top" aria-label="Nach oben scrollen" title="Nach oben">
+        <i data-lucide="arrow-up"></i>
+    </button>
+
+    <!-- Ladeanimation & Spiel-Modal beim Öffnen eines Spiels -->
+    <div id="game-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span id="modal-genre" class="badge">Genre</span>
+                    <h3 id="modal-title">Spielname</h3>
+                </div>
+                <button id="close-modal" class="icon-btn" aria-label="Spiel schließen">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="game-stage">
+                <!-- Ladeanimation -->
+                <div id="game-loader" class="loader-container">
+                    <div class="spinner"></div>
+                    <p>Spiel wird geladen...</p>
+                </div>
+                <!-- Spielbereich / Platzhalter für das eigentliche Spiel -->
+                <div id="game-frame-container" class="game-frame hidden">
+                    <div class="playable-demo">
+                        <i data-lucide="joystick" class="demo-icon"></i>
+                        <h4 id="demo-game-name">Spiel bereit!</h4>
+                        <p id="demo-game-desc"></p>
+                        <p class="demo-hint">Hinweis: Hier kannst du später deinen Spiel-Code oder ein <code>&lt;iframe&gt;</code> einbinden.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

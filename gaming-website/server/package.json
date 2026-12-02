@@ -1,0 +1,14 @@
+{
+  "name": "gamehub-duodash-server",
+  "version": "1.0.0",
+  "description": "Kostenloser Echtzeit-Multiplayer-Server fuer DuoDash auf GameHub",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.1",
+    "socket.io": "^4.8.1"
+  }
+}
