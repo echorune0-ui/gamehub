@@ -2,6 +2,7 @@
 const RENDER_SERVER_URL = "https://gamehub-feg1.onrender.com";
 let socket = null;
 let loadTimeout = null;
+let isExpandedModal = false;
 
 // Falls dein server.js andere Socket-Event-Namen benutzt, hier anpassen:
 const DUODASH_EVENTS = {
@@ -55,13 +56,84 @@ function canPlayCard(card) {
     return card.color === duoState.topCard.color || card.value === duoState.topCard.value;
 }
 
+function loadSocketIoClientIfNeeded() {
+    return new Promise((resolve) => {
+        if (typeof io !== "undefined") {
+            resolve(true);
+            return;
+        }
+
+        const existingScript = document.querySelector('script[data-duodash-socketio="true"]');
+        if (existingScript) {
+            existingScript.addEventListener("load", () => resolve(typeof io !== "undefined"), { once: true });
+            existingScript.addEventListener("error", () => resolve(false), { once: true });
+            return;
+        }
+
+        const script = document.createElement("script");
+        script.src = "https://cdn.socket.io/4.7.5/socket.io.min.js";
+        script.async = true;
+        script.dataset.duodashSocketio = "true";
+        script.onload = () => resolve(typeof io !== "undefined");
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+    });
+}
+
+function applyModalSize() {
+    const modal = document.getElementById("game-modal");
+    if (!modal) return;
+
+    const dialog =
+        modal.querySelector(".modal-content, .modal-dialog, .modal-box, .modal-card") ||
+        modal.firstElementChild;
+
+    if (!dialog || dialog === modalBackdrop) return;
+
+    modal.style.overflowY = "auto";
+
+    if (isExpandedModal) {
+        dialog.style.width = "96vw";
+        dialog.style.maxWidth = "1280px";
+        dialog.style.height = "92vh";
+        dialog.style.maxHeight = "92vh";
+        dialog.style.overflowY = "auto";
+    } else {
+        dialog.style.width = "92vw";
+        dialog.style.maxWidth = "960px";
+        dialog.style.height = "auto";
+        dialog.style.maxHeight = "88vh";
+        dialog.style.overflowY = "auto";
+    }
+
+    const expandBtn = document.getElementById("dd-expand-btn");
+    if (expandBtn) {
+        expandBtn.textContent = isExpandedModal ? "Verkleinern" : "Groß machen";
+    }
+}
+
+function toggleModalSize() {
+    isExpandedModal = !isExpandedModal;
+    applyModalSize();
+
+    if (isExpandedModal && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+    } else if (!isExpandedModal && document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+    }
+}
+
 function ensureDuoDashContainer() {
     if (!gameFrameContainer) return null;
+    gameFrameContainer.style.width = "100%";
+    gameFrameContainer.style.maxHeight = "none";
+    gameFrameContainer.style.overflow = "visible";
+
     let board = document.getElementById("duodash-board");
     if (!board) {
         board = document.createElement("div");
         board.id = "duodash-board";
-        board.style.cssText = "width:100%;max-width:760px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px;color:#fff;";
+        board.style.cssText = "width:100%;max-width:1040px;margin:0 auto;padding:16px 20px 28px;display:flex;flex-direction:column;gap:18px;color:#fff;box-sizing:border-box;";
         gameFrameContainer.innerHTML = "";
         gameFrameContainer.appendChild(board);
     }
@@ -76,7 +148,7 @@ function renderDuoDashBoard() {
     const connText = duoState.connected ? "Online (Render)" : "Lokaler Modus / Wartet";
 
     board.innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,0.06);padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,0.06);padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);">
             <div style="display:flex;align-items:center;gap:8px;">
                 <span style="width:10px;height:10px;border-radius:50%;background:${connBadgeColor};display:inline-block;"></span>
                 <strong>DuoDash</strong>
@@ -86,19 +158,22 @@ function renderDuoDashBoard() {
             <div style="font-size:13px;color:${duoState.myTurn ? "#86efac" : "#fde047"};font-weight:600;">
                 ${duoState.myTurn ? "Du bist am Zug" : "Gegner ist am Zug"}
             </div>
+            <button id="dd-expand-btn" type="button" style="padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.25);background:rgba(99,102,241,0.28);color:#fff;cursor:pointer;font-size:12px;font-weight:600;">
+                ${isExpandedModal ? "Verkleinern" : "Groß machen"}
+            </button>
         </div>
 
         <div style="font-size:13px;opacity:0.85;text-align:center;">${duoState.statusText}</div>
 
-        <div style="display:flex;justify-content:center;align-items:center;gap:24px;padding:16px;background:rgba(0,0,0,0.25);border-radius:14px;">
-            <button id="dd-draw-btn" type="button" style="width:88px;height:124px;border-radius:12px;border:2px solid rgba(255,255,255,0.25);background:linear-gradient(135deg,#312e81,#1e1b4b);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:28px;padding:18px;background:rgba(0,0,0,0.25);border-radius:14px;">
+            <button id="dd-draw-btn" type="button" style="width:92px;height:128px;border-radius:12px;border:2px solid rgba(255,255,255,0.25);background:linear-gradient(135deg,#312e81,#1e1b4b);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600;">
                 <span>+ Karte</span>
                 <span style="font-size:11px;opacity:0.75;">Ziehen</span>
             </button>
 
             <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
                 <span style="font-size:12px;opacity:0.75;">Ablagestapel</span>
-                <div style="width:92px;height:128px;border-radius:12px;background:${duoState.topCard.hex};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,0.35);border:2px solid rgba(255,255,255,0.35);">
+                <div style="width:96px;height:132px;border-radius:12px;background:${duoState.topCard.hex};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,0.35);border:2px solid rgba(255,255,255,0.35);">
                     <span style="font-size:11px;text-transform:uppercase;opacity:0.9;">${duoState.topCard.color}</span>
                     <span style="font-size:26px;font-weight:800;margin-top:4px;">${duoState.topCard.value}</span>
                 </div>
@@ -110,8 +185,8 @@ function renderDuoDashBoard() {
         </div>
 
         <div>
-            <div style="font-size:13px;margin-bottom:8px;opacity:0.85;">Deine Handkarten (${duoState.hand.length}):</div>
-            <div id="dd-hand" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;"></div>
+            <div style="font-size:13px;margin-bottom:10px;opacity:0.85;">Deine Handkarten (${duoState.hand.length}):</div>
+            <div id="dd-hand" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding-bottom:8px;"></div>
         </div>
     `;
 
@@ -121,7 +196,7 @@ function renderDuoDashBoard() {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.style.cssText = `
-            width:78px;height:110px;border-radius:10px;border:2px solid ${playable ? "#fff" : "rgba(255,255,255,0.2)"};
+            width:82px;height:114px;border-radius:10px;border:2px solid ${playable ? "#fff" : "rgba(255,255,255,0.2)"};
             background:${card.hex};color:#fff;cursor:pointer;display:flex;flex-direction:column;
             align-items:center;justify-content:center;gap:4px;opacity:${duoState.myTurn ? "1" : "0.65"};
             transform:${playable ? "translateY(-4px)" : "none"};transition:transform 0.15s ease;
@@ -135,8 +210,10 @@ function renderDuoDashBoard() {
         handContainer.appendChild(btn);
     });
 
+    document.getElementById("dd-expand-btn").addEventListener("click", toggleModalSize);
     document.getElementById("dd-draw-btn").addEventListener("click", handleDrawCard);
     document.getElementById("dd-pass-btn").addEventListener("click", handlePassTurn);
+    applyModalSize();
 }
 
 function handleDrawCard() {
@@ -210,11 +287,16 @@ function handlePassTurn() {
     renderDuoDashBoard();
 }
 
-function connectMultiplayerServer(game) {
-    if (typeof io === "undefined") {
-        console.warn("Socket.io-Client ist nicht geladen. Stelle sicher, dass socket.io.min.js in index.html eingebunden ist.");
+async function connectMultiplayerServer(game) {
+    duoState.connected = false;
+    duoState.statusText = "Lade Multiplayer-Client...";
+    renderDuoDashBoard();
+
+    const loaded = await loadSocketIoClientIfNeeded();
+    if (!loaded || typeof io === "undefined") {
+        console.warn("Socket.io-Client konnte nicht geladen werden.");
         duoState.connected = false;
-        duoState.statusText = "Lokaler Spielmodus aktiv (Socket.io nicht geladen).";
+        duoState.statusText = "Lokaler Spielmodus aktiv (Socket.io nicht erreichbar).";
         renderDuoDashBoard();
         return;
     }
@@ -223,7 +305,6 @@ function connectMultiplayerServer(game) {
         socket.disconnect();
     }
 
-    duoState.connected = false;
     duoState.statusText = "Verbinde mit Render-Server...";
     renderDuoDashBoard();
 
@@ -283,190 +364,4 @@ const games = [
 
 // DOM-Elemente
 const popularGrid = document.getElementById("popular-games-grid");
-const allGamesGrid = document.getElementById("all-games-grid");
-const searchInput = document.getElementById("search-input");
-const clearSearchBtn = document.getElementById("clear-search");
-const filterButtons = document.querySelectorAll(".filter-btn");
-const noResultsBox = document.getElementById("no-results");
-const themeToggleBtn = document.getElementById("theme-toggle");
-const scrollTopBtn = document.getElementById("scroll-top-btn");
-
-// Modal-Elemente
-const gameModal = document.getElementById("game-modal");
-const closeModalBtn = document.getElementById("close-modal");
-const modalBackdrop = document.querySelector(".modal-backdrop");
-const gameLoader = document.getElementById("game-loader");
-const gameFrameContainer = document.getElementById("game-frame-container");
-
-let currentCategory = "Alle";
-let currentSearch = "";
-
-// 1. Spielekarte als HTML erzeugen
-function createGameCard(game) {
-    const card = document.createElement("article");
-    card.className = "game-card";
-    card.innerHTML = `
-        <div class="card-thumb" style="background: ${game.gradient};">
-            ${game.popular ? `<span class="popular-badge"><i data-lucide="flame"></i> Beliebt</span>` : ""}
-            <i data-lucide="${game.icon}"></i>
-        </div>
-        <div class="card-body">
-            <span class="badge">${game.genre}</span>
-            <h3 class="card-title">${game.title}</h3>
-            <p class="card-desc">${game.description}</p>
-            <button class="play-btn" data-id="${game.id}">
-                <i data-lucide="play"></i>
-                <span>Spielen</span>
-            </button>
-        </div>
-    `;
-
-    card.querySelector(".play-btn").addEventListener("click", () => openGame(game));
-    return card;
-}
-
-// 2. Beliebte Spiele rendern
-function renderPopularGames() {
-    if (!popularGrid) return;
-    popularGrid.innerHTML = "";
-    const popularGames = games.filter(g => g.popular);
-    popularGames.forEach(game => popularGrid.appendChild(createGameCard(game)));
-}
-
-// 3. Gefilterte Spiele rendern (Suche + Kategorie)
-function renderFilteredGames() {
-    if (!allGamesGrid) return;
-    allGamesGrid.innerHTML = "";
-
-    const filtered = games.filter(game => {
-        const matchesCategory = currentCategory === "Alle" || game.genre === currentCategory;
-        const matchesSearch = game.title.toLowerCase().includes(currentSearch.toLowerCase());
-        return matchesCategory && matchesSearch;
-    });
-
-    if (filtered.length === 0) {
-        if (noResultsBox) noResultsBox.classList.remove("hidden");
-    } else {
-        if (noResultsBox) noResultsBox.classList.add("hidden");
-        filtered.forEach(game => allGamesGrid.appendChild(createGameCard(game)));
-    }
-
-    if (window.lucide) {
-        lucide.createIcons();
-    }
-}
-
-// 4. Suchfunktion
-if (searchInput) {
-    searchInput.addEventListener("input", (e) => {
-        currentSearch = e.target.value.trim();
-        if (clearSearchBtn) clearSearchBtn.classList.toggle("hidden", currentSearch === "");
-        renderFilteredGames();
-    });
-}
-
-if (clearSearchBtn) {
-    clearSearchBtn.addEventListener("click", () => {
-        if (searchInput) searchInput.value = "";
-        currentSearch = "";
-        clearSearchBtn.classList.add("hidden");
-        renderFilteredGames();
-        if (searchInput) searchInput.focus();
-    });
-}
-
-// 5. Kategorien-Filter
-filterButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-        filterButtons.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentCategory = btn.dataset.category;
-        renderFilteredGames();
-    });
-});
-
-// 6. Spiel öffnen mit Ladeanimation und Server-Verbindung
-function openGame(game) {
-    const titleEl = document.getElementById("modal-title");
-    const genreEl = document.getElementById("modal-genre");
-    if (titleEl) titleEl.textContent = game.title;
-    if (genreEl) genreEl.textContent = game.genre;
-
-    initLocalDuoDashFallback();
-    renderDuoDashBoard();
-
-    if (gameModal) gameModal.classList.remove("hidden");
-    if (gameLoader) gameLoader.classList.remove("hidden");
-    if (gameFrameContainer) gameFrameContainer.classList.add("hidden");
-    document.body.style.overflow = "hidden";
-
-    connectMultiplayerServer(game);
-
-    if (window.lucide) {
-        lucide.createIcons();
-    }
-
-    clearTimeout(loadTimeout);
-    loadTimeout = setTimeout(() => {
-        if (gameLoader) gameLoader.classList.add("hidden");
-        if (gameFrameContainer) gameFrameContainer.classList.remove("hidden");
-    }, 600);
-}
-
-function closeGame() {
-    clearTimeout(loadTimeout);
-    if (gameModal) gameModal.classList.add("hidden");
-    document.body.style.overflow = "";
-}
-
-if (closeModalBtn) closeModalBtn.addEventListener("click", closeGame);
-if (modalBackdrop) modalBackdrop.addEventListener("click", closeGame);
-document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && gameModal && !gameModal.classList.contains("hidden")) {
-        closeGame();
-    }
-});
-
-// 7. Dark-/Light-Mode mit Speicherung im Browser
-const savedTheme = localStorage.getItem("gamehub-theme") || "dark";
-document.documentElement.setAttribute("data-theme", savedTheme);
-
-if (themeToggleBtn) {
-    themeToggleBtn.addEventListener("click", () => {
-        const current = document.documentElement.getAttribute("data-theme");
-        const next = current === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem("gamehub-theme", next);
-    });
-}
-
-// 8. Scroll-to-Top-Button
-window.addEventListener("scroll", () => {
-    if (!scrollTopBtn) return;
-    if (window.scrollY > 350) {
-        scrollTopBtn.classList.add("visible");
-    } else {
-        scrollTopBtn.classList.remove("visible");
-    }
-});
-
-if (scrollTopBtn) {
-    scrollTopBtn.addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-}
-
-// 9. Sanfte Übergänge beim Scrollen (IntersectionObserver)
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add("active");
-        }
-    });
-}, { threshold: 0.1 });
-
-document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
-
-// Initialisierung beim Laden der Seite
-renderPopularGames();
-renderFilteredGames();
+const allGamesGrid = document.getElementById("all-
