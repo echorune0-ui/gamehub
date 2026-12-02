@@ -1,3 +1,31 @@
+// Deine Live-URL von Render (ohne "/" am Ende)
+const RENDER_SERVER_URL = "https://gamehub-feg1.onrender.com";
+let socket = null;
+
+function connectMultiplayerServer(game) {
+    if (typeof io === "undefined") {
+        console.warn("Socket.io-Client ist nicht geladen. Stelle sicher, dass socket.io.min.js in index.html eingebunden ist.");
+        return;
+    }
+
+    if (socket) {
+        socket.disconnect();
+    }
+
+    socket = io(RENDER_SERVER_URL, {
+        transports: ["websocket", "polling"]
+    });
+
+    socket.on("connect", () => {
+        console.log("Verbunden mit Render-Server:", socket.id);
+        socket.emit("joinGame", { game: game.title });
+    });
+
+    socket.on("connect_error", (err) => {
+        console.error("Verbindungsfehler zum Server:", err.message);
+    });
+}
+
 // Spiele-Datenbank (hier kannst du beliebig viele eigene Spiele hinzufügen)
 const games = [
     {
@@ -155,7 +183,7 @@ filterButtons.forEach(btn => {
     });
 });
 
-// 6. Spiel öffnen mit Ladeanimation
+// 6. Spiel öffnen mit Ladeanimation und Server-Verbindung
 let loadTimeout;
 function openGame(game) {
     document.getElementById("modal-title").textContent = game.title;
@@ -167,6 +195,8 @@ function openGame(game) {
     gameLoader.classList.remove("hidden");
     gameFrameContainer.classList.add("hidden");
     document.body.style.overflow = "hidden";
+
+    connectMultiplayerServer(game);
 
     if (window.lucide) {
         lucide.createIcons();
